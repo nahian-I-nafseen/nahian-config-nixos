@@ -7,17 +7,27 @@
     ];
 
   # Bootloader.
-  boot.loader.systemd-boot.enable = true;
-  boot.loader.efi.canTouchEfiVariables = true;
+#  boot.loader.systemd-boot.enable = true;
+ # boot.loader.efi.canTouchEfiVariables = true;
+   boot.loader = {
+       efi = {
+           canTouchEfiVariables = true;
+        };
+        grub = {
+          enable = true;
+            efiSupport = true;
+            device = "nodev";
+         };
+       };
 
-  networking.hostName = "nahian"; # Define your hostname.
-  
-  networking.networkmanager.enable = true; #network manager
+  boot.kernelPackages = pkgs.linuxPackages_latest;
 
-  # Set your time zone.
+  networking.hostName = "nahian"; 
+   
+  networking.networkmanager.enable = true;
+
   time.timeZone = "Asia/Dhaka";
 
-  # Select internationalisation properties.
   i18n.defaultLocale = "en_US.UTF-8";
 
   i18n.extraLocaleSettings = {
@@ -32,58 +42,96 @@
     LC_TIME = "bn_BD";
   };
 
-  services.xserver.windowManager.dwm = {
-    enable = true;
-    package = pkgs.dwm.overrideAttrs {
-      src = ./config/dwm;
-  };
-  };
-
-
-  #X11
-   services.xserver = {
-       enable = true;
-       autoRepeatDelay = 200;
-       autoRepeatInterval = 35;
-       libinput = {
-         enable = true;
-	 };
-       displayManager = {
-       startx.enable = true;
-       };
-    };
-
   # Configure keymap in X11
   services.xserver.xkb = {
     layout = "us";
     variant = "";
   };
 
-  # Define a user account. Don't forget to set a password with ‘passwd’.
+   services.displayManager.ly.enable = true;
+
   users.users.nahian = {
     isNormalUser = true;
     description = "nahian";
     extraGroups = [ "networkmanager" "wheel" ];
-    packages = with pkgs; [];
+    packages = with pkgs; [  
+
+
+
+];
   };
 
-  # Enable automatic login for the user.
-  services.getty.autologinUser = "nahian";
-
-  #  unfree
   nixpkgs.config.allowUnfree = true;
 
-  #install software here
+
+  security.rtkit.enable = true;
+
+  services.pipewire = {
+    enable = true;
+    alsa.enable = true;
+    alsa.support32Bit = true;
+    pulse.enable = true;
+    wireplumber.enable = true;
+  };
+
+  hardware.pulseaudio.enable = false;
+
+
+powerManagement.enable = true;     # enables basic suspend/hibernate
+services.thermald.enable = true;   # Intel thermal & power control
+
+
+  # Optionally enforce low governor at early boot
+  powerManagement.cpuFreqGovernor = "powersave";
+
+
+ services.tlp = {
+    enable = true;
+    settings = {
+      CPU_SCALING_GOVERNOR_ON_AC = "performance";
+      CPU_SCALING_GOVERNOR_ON_BAT = "powersave";
+      CPU_ENERGY_PERF_POLICY_ON_AC = "performance";
+      CPU_ENERGY_PERF_POLICY_ON_BAT = "power";
+      CPU_MIN_PERF_ON_AC = 0;
+      CPU_MAX_PERF_ON_AC = 100;
+      CPU_MIN_PERF_ON_BAT = 0;
+      CPU_MAX_PERF_ON_BAT = 20;
+      # Optional battery health thresholds:
+      START_CHARGE_THRESH_BAT0 = 40;
+      STOP_CHARGE_THRESH_BAT0 = 80;
+    };
+  };
+
+ powerManagement.powertop.enable = true;
+
+boot.kernelParams = [
+  "intel_pstate=no_turbo"       # Disable Intel Turbo
+  "pcie_aspm=force"             # Force PCIe Active State Power Management
+  "processor.max_cstate=5"      # Allow deep CPU idle states (can be higher)
+];
+
+
+
   environment.systemPackages = with pkgs; [
-    git
-    neovim 
+    neovim
     wget
     curl
+    git
     fastfetch
-    google-chrome
-    st
-    dmenu
-    vscode
+    foot
+    vlc
+    fuzzel
+    google-chrome    
+    wireplumber
+    powertop
+    tlp
+    brightnessctl    
+    usbutils
+    android-tools
+
+
+
+
 
 
 
@@ -92,30 +140,13 @@
 
   ];
 
-   fonts.packages = with pkgs; [
-     nerd-fonts.jetbrains-mono
-  ];
+
+   programs.niri.enable = true;
 
 
 
 
 
-  # zram
-  zramSwap.enable = true;
-
-  # swapfile
-  swapDevices = [
-    {
-      device = "/swapfile";  # <-- use `device` instead of `file`
-      size = 9415;            # size in MB
-    }
-  ];
-
-
-
-
-nix.settings.experimental-features = [ "nix-command" "flakes" ];
-
-  system.stateVersion = "25.05"; 
+  system.stateVersion = "25.11"; 
 
 }
